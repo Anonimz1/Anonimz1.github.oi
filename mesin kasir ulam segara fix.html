@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=400, initial-scale=1.0">
+    <title>Kasir Ulam Segara Lesehan</title>
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:400,700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body {
+            font-family: 'Montserrat', Arial, sans-serif;
+            background: linear-gradient(135deg, #e3f2fd 0%, #1565c0 100%);
+            color: #1565c0;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        header {
+            background: #1565c0;
+            color: #fff;
+            padding: 1.2rem 2rem 0.7rem 2rem;
+            text-align: center;
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            box-shadow: 0 2px 8px rgba(21, 101, 192, 0.08);
+        }
+
+        nav {
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(21, 101, 192, 0.08);
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            padding: 0.7rem 0;
+        }
+
+        nav button {
+            background: none;
+            border: none;
+            color: #1565c0;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 0.5rem 1.2rem;
+            border-radius: 8px 8px 0 0;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        nav button.active,
+        nav button:hover {
+            background: #e3f2fd;
+            color: #0d47a1;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            padding: 2rem;
+            justify-content: center;
+        }
+
+        .menu-panel,
+        .nota-panel {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(21, 101, 192, 0.10);
+            padding: 2rem 1rem;
+            min-width: 320px;
+            max-width: 400px;
+            flex: 1 1 350px;
+        }
+
+        .menu-panel h2 {
+            color: #1565c0;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .menu-block {
+            margin-bottom: 1.5rem;
+        }
+
+        .menu-block-title {
+            color: #1976d2;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+        }
+
+        .menu-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .menu-item {
+            background: #e3f2fd;
+            color: #1565c0;
+            border: 2px solid #1976d2;
+            border-radius: 8px;
+            padding: 0.6rem 0.7rem;
+            cursor: pointer;
+            font-size: 0.95rem;
+            margin-bottom: 0.3rem;
+            transition: background 0.2s, color 0.2s;
+            min-width: 140px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 500;
+        }
+
+        .menu-item:hover {
+            background: #1976d2;
+            color: #fff;
+        }
+
+        .nota-panel h2 {
+            color: #1565c0;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .nota-form input,
+        .nota-form select {
+            width: 100%;
+            padding: 0.5rem;
+            margin-bottom: 0.7rem;
+            border-radius: 6px;
+            border: 1px solid #1976d2;
+            font-size: 1rem;
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .nota-form input[readonly] {
+            background: #fff;
+            color: #1976d2;
+        }
+
+        .nota-form label {
+            font-size: 0.95rem;
+            color: #1976d2;
+            margin-bottom: 0.2rem;
+            display: block;
+        }
+
+        .nota-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1rem;
+        }
+
+        .nota-table th,
+        .nota-table td {
+            padding: 0.5rem 0.3rem;
+            text-align: left;
+            border-bottom: 1px solid #1976d2;
+            font-size: 0.95rem;
+        }
+
+        .nota-table th {
+            background: #1565c0;
+            color: #fff;
+        }
+
+        .nota-table td:last-child {
+            text-align: center;
+        }
+
+        .nota-summary {
+            margin-top: 1rem;
+            font-size: 1.1rem;
+            color: #1565c0;
+        }
+
+        .nota-summary span {
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .nota-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .nota-actions button {
+            background: #1565c0;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 0.7rem 1.2rem;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .nota-actions button:hover {
+            background: #1976d2;
+        }
+
+        .draft-list {
+            margin-bottom: 1rem;
+        }
+
+        .draft-list select {
+            width: 100%;
+            padding: 0.5rem;
+            border-radius: 6px;
+            border: 1px solid #1976d2;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .tax-edit {
+            margin-bottom: 1rem;
+        }
+
+        .tax-edit input {
+            width: 60px;
+            text-align: right;
+            margin-left: 0.5rem;
+        }
+
+        .subnav-btn {
+            background: none;
+            border: none;
+            color: #1565c0;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0.4rem 1rem;
+            border-radius: 8px;
+            margin: 0 0.2rem;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .subnav-btn.active,
+        .subnav-btn:hover {
+            background: #e3f2fd;
+            color: #0d47a1;
+        }
+
+        #pemasukanPanel {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(21, 101, 192, 0.10);
+            padding: 2rem 1rem;
+            margin-top: 2rem;
+        }
+
+        #pemasukanPanel table {
+            background: #fff;
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(21, 101, 192, 0.08);
+            font-size: 1.15rem;
+            color: #0d47a1;
+            overflow: hidden;
+        }
+
+        #pemasukanPanel th,
+        #pemasukanPanel td {
+            padding: 0.8rem 0.5rem;
+            border-bottom: 1px solid #1976d2;
+            text-align: left;
+        }
+
+        #pemasukanPanel th {
+            background: #e3f2fd;
+            color: #1565c0;
+            font-weight: bold;
+            font-size: 1.18rem;
+        }
+
+        #pemasukanPanel tr:last-child td {
+            border-bottom: none;
+        }
+
+        #pengeluaranPanel {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(21, 101, 192, 0.10);
+            padding: 2rem 1rem;
+            margin-top: 2rem;
+        }
+
+        #pengeluaranPanel table {
+            background: #fff;
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(21, 101, 192, 0.08);
+            font-size: 1.15rem;
+            color: #0d47a1;
+            overflow: hidden;
+        }
+
+        #pengeluaranPanel th,
+        #pengeluaranPanel td {
+            padding: 0.8rem 0.5rem;
+            border-bottom: 1px solid #1976d2;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        #pengeluaranPanel th {
+            background: #e3f2fd;
+            color: #1565c0;
+            font-weight: bold;
+            font-size: 1.18rem;
+        }
+
+        #pengeluaranPanel tr:last-child td {
+            border-bottom: none;
+        }
+
+        .pengeluaran-form {
+            width: 100%;
+            margin-bottom: 1.2rem;
+        }
+
+        .pengeluaran-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: flex-end;
+        }
+
+        .pengeluaran-field {
+            display: flex;
+            flex-direction: column;
+            flex: 1 1 140px;
+            min-width: 120px;
+        }
+
+        .pengeluaran-field label {
+            color: #1565c0;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            font-size: 1rem;
+        }
+
+        .pengeluaran-field input {
+            padding: 0.5rem 0.7rem;
+            border-radius: 6px;
+            border: 1px solid #1976d2;
+            font-size: 1rem;
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .pengeluaran-btn {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: flex-end;
+            justify-content: flex-end;
+            min-width: 100px;
+        }
+
+        .pengeluaran-btn button {
+            background: #1565c0;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 0.7rem 1.4rem;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .pengeluaran-btn button:hover {
+            background: #1976d2;
+        }
+
+        @media (max-width: 700px) {
+            .pengeluaran-row {
+                flex-direction: column;
+                gap: 0.7rem;
+            }
+
+            .pengeluaran-btn {
+                justify-content: flex-start;
+                min-width: unset;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>Ulam Segara Lesehan - Mesin Kasir</header>
+    <nav>
+        <button id="navMenu80" class="active" onclick="showMainMenu('menu80')">Menu 80</button>
+        <button id="navMenu100" onclick="showMainMenu('menu100')">Menu 100</button>
+        <button id="navBule" onclick="showMainMenu('bule')">Menu Bule</button>
+        <button id="navChina" onclick="showMainMenu('china')">Menu China</button>
+        <button id="navPemasukan" onclick="showPemasukan()">Pemasukan</button>
+        <button id="navPengeluaran" onclick="showPengeluaran()">Pengeluaran</button>
+    </nav>
+    <div id="menu80Submenu" style="display:block; text-align:center; margin:0.5rem 0;">
+        <button id="menu80Seafood" class="subnav-btn active" onclick="showSubMenu('menu80','seafood')">Seafood</button>
+        <button id="menu80Chicken" class="subnav-btn" onclick="showSubMenu('menu80','chicken')">Chicken</button>
+        <button id="menu80Minuman" class="subnav-btn" onclick="showSubMenu('menu80','minuman')">Minuman</button>
+    </div>
+    <div id="menu100Submenu" style="display:none; text-align:center; margin:0.5rem 0;">
+        <button id="menu100Seafood" class="subnav-btn active"
+            onclick="showSubMenu('menu100','seafood')">Seafood</button>
+        <button id="menu100Chicken" class="subnav-btn" onclick="showSubMenu('menu100','chicken')">Chicken</button>
+        <button id="menu100Minuman" class="subnav-btn" onclick="showSubMenu('menu100','minuman')">Minuman</button>
+    </div>
+    <!-- Submenu China tetap -->
+    <div id="chinaSubmenu" style="display:none; text-align:center; margin:0.5rem 0;">
+        <button id="chinaSeafood" class="subnav-btn active" onclick="showChinaSub('seafood')">Seafood</button>
+        <button id="chinaChicken" class="subnav-btn" onclick="showChinaSub('chicken')">Chicken</button>
+        <button id="chinaMinuman" class="subnav-btn" onclick="showChinaSub('minuman')">Minuman</button>
+    </div>
+    <div class="container">
+        <section class="menu-panel">
+            <div id="menuContent"></div>
+        </section>
+        <section class="nota-panel">
+            <div class="draft-list">
+                <label for="draftSelect">Draft Nota:</label>
+                <select id="draftSelect"></select>
+                <button onclick="newDraft()">Draft Baru</button>
+            </div>
+            <div class="tax-edit">
+                <label for="taxInput">Tax (%)</label>
+                <input type="number" id="taxInput" min="0" max="100" step="0.1" value="10">
+            </div>
+            <div class="tax-edit">
+                <label for="metodeBayar">Metode Pembayaran</label>
+                <select id="metodeBayar">
+                    <option value="Cash">Cash</option>
+                    <option value="Debit">Debit</option>
+                </select>
+            </div>
+            <h2>Nota Transaksi</h2>
+            <form class="nota-form" id="notaForm" autocomplete="off">
+                <input type="text" id="pegawai" placeholder="Nama Pegawai" required>
+                <input type="text" id="meja" placeholder="Nomor Meja" required>
+                <input type="text" id="pelanggan" placeholder="Nama Pelanggan" required>
+                <input type="date" id="tanggal" required>
+            </form>
+            <table class="nota-table" id="notaTable">
+                <thead>
+                    <tr>
+                        <th>Menu</th>
+                        <th>Porsi/Jumlah</th>
+                        <th>Harga</th>
+                        <th>Subtotal</th>
+                        <th>Edit</th>
+                        <th>Hapus</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <div class="nota-summary" id="notaSummary"></div>
+            <div class="nota-actions">
+                <button onclick="downloadPDF()">Download Nota</button>
+                <button onclick="resetNota()">Reset Nota</button>
+                <button onclick="savePemasukan()">Save</button>
+            </div>
+        </section>
+    </div>
+    <div id="pemasukanPanel" style="display:none; max-width:600px; margin:auto;">
+        <h2 style="text-align:center; color:#1565c0;">Daftar Pemasukan</h2>
+        <div style="margin-bottom:1rem;">
+            <label for="pemasukanTanggal" style="color:#1565c0;font-weight:bold;">Tanggal:</label>
+            <input type="date" id="pemasukanTanggal" />
+        </div>
+        <table style="width:100%; border-collapse:collapse; margin-bottom:2rem;">
+            <thead>
+                <tr style="background:#e3f2fd;">
+                    <th>Tanggal</th>
+                    <th>Pegawai</th>
+                    <th>Meja</th>
+                    <th>Pelanggan</th>
+                    <th>Total</th>
+                    <th>Tax</th>
+                    <th>Grand Total</th>
+                    <th>Metode</th>
+                </tr>
+            </thead>
+            <tbody id="pemasukanBody"></tbody>
+        </table>
+        <div id="pemasukanTotal" style="margin-bottom:2rem; color:#1565c0; font-size:1.15rem; font-weight:bold;"></div>
+        <button onclick="backToKasir()"
+            style="background:#1565c0;color:#fff;border:none;border-radius:8px;padding:0.7rem 1.2rem;font-size:1rem;cursor:pointer;">Kembali
+            ke Kasir</button>
+    </div>
+    <div id="pengeluaranPanel" style="display:none; max-width:600px; margin:auto;">
+        <h2 style="text-align:center; color:#1565c0;">Daftar Pengeluaran</h2>
+        <div class="pengeluaran-form">
+            <div class="pengeluaran-row">
+                <div class="pengeluaran-field">
+                    <label for="pengeluaranTanggal">Tanggal</label>
+                    <input type="date" id="pengeluaranTanggal" />
+                </div>
+                <div class="pengeluaran-field">
+                    <label for="pengeluaranNama">Nama Pengeluaran</label>
+                    <input type="text" id="pengeluaranNama" />
+                </div>
+                <div class="pengeluaran-field">
+                    <label for="pengeluaranJumlah">Jumlah (Rp)</label>
+                    <input type="number" id="pengeluaranJumlah" />
+                </div>
+                <div class="pengeluaran-field pengeluaran-btn">
+                    <button onclick="addPengeluaran()">Tambah</button>
+                </div>
+            </div>
+        </div>
+        <table style="width:100%; border-collapse:collapse; margin-bottom:2rem;">
+            <thead>
+                <tr style="background:#e3f2fd;">
+                    <th>Nama Pengeluaran</th>
+                </tr>
+            </thead>
+            <tbody id="pengeluaranBody"></tbody>
+        </table>
+        <div id="pengeluaranTotal" style="margin-bottom:2rem; color:#1565c0; font-size:1.15rem; font-weight:bold;">
+        </div>
+        <button onclick="backToKasir()"
+            style="background:#1565c0;color:#fff;border:none;border-radius:8px;padding:0.7rem 1.2rem;font-size:1rem;cursor:pointer;">Kembali
+            ke Kasir</button>
+    </div>
+    <script>
+        // Menu data
+        const seafood = [
+            {
+                group: "Cumi",
+                items: [
+                    { name: "Cumi Asam Manis", price: 85000, berat: true },
+                    { name: "Cumi Bakar", price: 85000, berat: true },
+                    { name: "Cumi Tepung", price: 85000, berat: true },
+                    { name: "Cumi Saus Padang", price: 85000, berat: true },
+                    { name: "Cumi Pedas Manis", price: 85000, berat: true },
+                    { name: "Cumi Sune Cekuh", price: 85000, berat: true }
+                ]
+            },
+            {
+                group: "Udang",
+                items: [
+                    { name: "Udang Pedas Manis", price: 125000, berat: true },
+                    { name: "Udang Asam Manis", price: 125000, berat: true },
+                    { name: "Udang Garlic Butter", price: 125000, berat: true },
+                    { name: "Udang Saus Padang", price: 125000, berat: true },
+                    { name: "Udang Bakar", price: 125000, berat: true },
+                    { name: "Udang Tepung", price: 125000, berat: true }
+                ]
+            },
+            {
+                group: "Kepiting",
+                items: [
+                    { name: "Kepiting Saus Padang", price: 85000, berat: true },
+                    { name: "Kepiting Asam Manis", price: 85000, berat: true },
+                    { name: "Soup Kepiting", price: 85000, berat: true }
+                ]
+            },
+            {
+                group: "Kerang",
+                items: [
+                    { name: "Kerang Bakar", price: 50000, berat: true },
+                    { name: "Kerang Saus Padang", price: 70000, berat: true },
+                    { name: "Kerang Asam Manis", price: 70000, berat: true }
+                ]
+            },
+            {
+                group: "Ikan",
+                items: [
+                    { name: "Ikan ", price: 80000, berat: true },
+                    { name: "Sate Ikan", price: 40000, berat: false }
+                ]
+            },
+            {
+                group: "Mixed Seafood",
+                items: [
+                    { name: "Mixed Seafood Small", price: 100000, berat: false },
+                    { name: "Mixed Seafood Large", price: 150000, berat: false }
+                ]
+            }
+        ];
+
+        const chicken = [
+            {
+                group: "Ayam",
+                items: [
+                    { name: "Ayam Goreng", price: 35000, berat: false },
+                    { name: "Ayam Pedas Manis", price: 40000, berat: false },
+                    { name: "Ayam Bakar", price: 35000, berat: false },
+                    { name: "Sate Ayam", price: 35000, berat: false }
+                ]
+            },
+            {
+                group: "Nasi/Mie",
+                items: [
+                    { name: "Nasi Goreng Ayam", price: 35000, berat: false },
+                    { name: "Nasi Goreng Seafood", price: 40000, berat: false },
+                    { name: "Mie Goreng Ayam", price: 35000, berat: false },
+                    { name: "Mie Goreng Seafood", price: 40000, berat: false }
+                ]
+            },
+            {
+                group: "Sayuran & Side Dish",
+                items: [
+                    { name: "Pelecing", price: 20000, berat: false },
+                    { name: "Capcay", price: 35000, berat: false },
+                    { name: "Cah Kangkung", price: 20000, berat: false },
+                    { name: "Pisang Goreng", price: 25000, berat: false },
+                    { name: "Kentang Goreng", price: 25000, berat: false }
+                ]
+            }
+        ];
+
+        const minuman = [
+            {
+                group: "Kelapa & Jeruk",
+                items: [
+                    { name: "Kelapa Batok", price: 25000, berat: false },
+                    { name: "Kelapa Gelas", price: 10000, berat: false },
+                    { name: "Kelapa Jeruk", price: 15000, berat: false },
+                    { name: "Jeruk Hangat", price: 10000, berat: false },
+                    { name: "Es Jeruk", price: 10000, berat: false }
+                ]
+            },
+            {
+                group: "Juice & Buah",
+                items: [
+                    { name: "Es Buah", price: 18000, berat: false },
+                    { name: "Orange Juice", price: 15000, berat: false },
+                    { name: "Pineapple Juice", price: 15000, berat: false },
+                    { name: "Banana Juice", price: 15000, berat: false },
+                    { name: "Lemon Juice", price: 15000, berat: false },
+                    { name: "Mixed Juice", price: 15000, berat: false },
+                    { name: "Watermelon Juice", price: 15000, berat: false }
+                ]
+            },
+            {
+                group: "Teh & Lemon",
+                items: [
+                    { name: "Teh Hangat", price: 5000, berat: false },
+                    { name: "Es Teh", price: 5000, berat: false },
+                    { name: "Lemon Hangat", price: 10000, berat: false },
+                    { name: "Es Lemon", price: 10000, berat: false },
+                    { name: "Lemon Tea", price: 10000, berat: false }
+                ]
+            },
+            {
+                group: "Soda & Lainnya",
+                items: [
+                    { name: "Lemon Squash", price: 15000, berat: false },
+                    { name: "Orange Squash", price: 15000, berat: false },
+                    { name: "Happy Soda", price: 15000, berat: false },
+                    { name: "Fanta", price: 10000, berat: false },
+                    { name: "Sprite", price: 10000, berat: false },
+                    { name: "S. Aqua", price: 6000, berat: false },
+                    { name: "L. Aqua", price: 15000, berat: false },
+                    { name: "Coffee", price: 5000, berat: false },
+                    { name: "Cola", price: 10000, berat: false },
+                    { name: "Teh Botol", price: 5000, berat: false },
+                    { name: "Beer", price: 65000, berat: false }
+                ]
+            }
+        ];
+
+        const menuBule = [
+            {
+                group: "Menu Bule",
+                items: [
+                    { name: "Seafood", price: 200000, berat: false },
+                    { name: "Chicken", price: 200000, berat: false }
+                ]
+            }
+        ];
+
+        const chinaSeafood = [
+            { name: "Cumi Pedas Manis", price: 150000, berat: true },
+            { name: "Cumi Tepung", price: 150000, berat: true },
+            { name: "Cumi Saus Padang", price: 150000, berat: true },
+            { name: "Cumi Bakar", price: 150000, berat: true },
+            { name: "Udang Pedas Manis", price: 200000, berat: true },
+            { name: "Udang Mentega", price: 200000, berat: true },
+            { name: "Udang Saus Padang", price: 200000, berat: true },
+            { name: "Udang Bakar", price: 200000, berat: true },
+            { name: "Udang Tepung", price: 200000, berat: true },
+            { name: "Ikan Bakar", price: 175000, berat: true },
+            { name: "Soup Ikan Laut", price: 150000, berat: true },
+            { name: "Kerang Bakar", price: 100000, berat: true },
+            { name: "Kerang Saus Padang", price: 100000, berat: true },
+            { name: "Kepiting Saus Padang", price: 200000, berat: true },
+            { name: "Soup Kepiting", price: 200000, berat: true },
+            { name: "Mix Seafood Saus Padang", price: 250000, berat: true }
+        ];
+        const chinaChicken = [
+            { name: "Ayam Goreng", price: 150000, berat: false },
+            { name: "Ayam Bakar", price: 150000, berat: false },
+            { name: "Sate Ayam/Ikan", price: 100000, berat: false }
+        ];
+        const chinaMinuman = [
+            { name: "Watermelon Juice", price: 30000, berat: false },
+            { name: "Orange Juice", price: 30000, berat: false },
+            { name: "Lemon Juice", price: 30000, berat: false },
+            { name: "Pineapple Juice", price: 30000, berat: false },
+            { name: "Banana Juice", price: 30000, berat: false },
+            { name: "Mix Juice", price: 30000, berat: false },
+            { name: "Es Buah", price: 25000, berat: false },
+            { name: "Kelapa Batok", price: 35000, berat: false },
+            { name: "Kelapa Gelas", price: 15000, berat: false },
+            { name: "Kelapa Jeruk", price: 20000, berat: false },
+            { name: "Jeruk Hangat", price: 20000, berat: false },
+            { name: "Es Jeruk", price: 15000, berat: false },
+            { name: "Lemon Hangat", price: 15000, berat: false },
+            { name: "Es Lemon", price: 15000, berat: false },
+            { name: "Es Teh", price: 10000, berat: false },
+            { name: "Teh Hangat", price: 10000, berat: false },
+            { name: "Lemon Tea", price: 20000, berat: false },
+            { name: "Happy Soda", price: 20000, berat: false },
+            { name: "Lemon Squash", price: 25000, berat: false },
+            { name: "Orange Squash", price: 25000, berat: false },
+            { name: "Cola", price: 15000, berat: false },
+            { name: "Sprite", price: 15000, berat: false },
+            { name: "Fanta", price: 15000, berat: false },
+            { name: "S. Aqua", price: 10000, berat: false },
+            { name: "L. Aqua", price: 20000, berat: false },
+            { name: "Coffee", price: 10000, berat: false },
+            { name: "Beer", price: 75000, berat: false },
+            { name: "Wine", price: 400000, berat: false }
+        ];
+
+        // Menu 80 (gunakan data seafood, chicken, minuman yang sudah ada)
+        const menu80 = {
+            seafood: seafood,
+            chicken: chicken,
+            minuman: minuman
+        };
+
+        // Menu 100 (isi contoh, bisa diganti sesuai kebutuhan)
+        const menu100 = {
+            seafood: [
+                {
+                    group: "Cumi",
+                    items: [
+                        { name: "Cumi Asam Manis", price: 125000, berat: true },
+                        { name: "Cumi Bakar", price: 125000, berat: true },
+                        { name: "Cumi Tepung", price: 125000, berat: true },
+                        { name: "Cumi Saus Padang", price: 125000, berat: true },
+                        { name: "Cumi Pedas Manis", price: 125000, berat: true },
+                        { name: "Cumi Sune Cekuh", price: 125000, berat: true }
+                    ]
+                },
+                {
+                    group: "Udang",
+                    items: [
+                        { name: "Udang Pedas Manis", price: 150000, berat: true },
+                        { name: "Udang Asam Manis", price: 150000, berat: true },
+                        { name: "Udang Garlic Butter", price: 150000, berat: true },
+                        { name: "Udang Saus Padang", price: 150000, berat: true },
+                        { name: "Udang Bakar", price: 150000, berat: true },
+                        { name: "Udang Tepung", price: 150000, berat: true }
+                    ]
+                },
+                {
+                    group: "Kepiting",
+                    items: [
+                        { name: "Kepiting Saus Padang ", price: 100000, berat: true },
+                        { name: "Kepiting Asam Manis", price: 100000, berat: true },
+                        { name: "Soup Kepiting", price: 100000, berat: true }
+                    ]
+                },
+                {
+                    group: "Kerang",
+                    items: [
+                        { name: "Kerang Bakar", price: 70000, berat: true },
+                        { name: "Kerang Saus Padang", price: 85000, berat: true },
+                        { name: "Kerang Asam Manis", price: 85000, berat: true }
+                    ]
+                },
+                {
+                    group: "Ikan",
+                    items: [
+                        { name: "Ikan ", price: 100000, berat: true },
+                        { name: "Sate Ikan", price: 50000, berat: false }
+                    ]
+                },
+                {
+                    group: "Mixed Seafood",
+                    items: [
+                        { name: "Mixed Seafood Small", price: 125000, berat: false },
+                        { name: "Mixed Seafood Large", price: 175000, berat: false }
+                    ]
+                }
+                // ...tambahkan sesuai kebutuhan...
+            ],
+            chicken: [
+                {
+                    group: "Ayam",
+                    items: [
+                        { name: "Ayam Goreng", price: 40000, berat: false },
+                        { name: "Ayam Bakar", price: 40000, berat: false },
+                        { name: "Ayam Pedas Manis", price: 50000, berat: false },
+                        { name: "Sate Ayam", price: 40000, berat: false }
+                    ]
+                },
+                {
+                    group: "Nasi/Mie",
+                    items: [
+                        { name: "Nasi Goreng Ayam", price: 40000, berat: false },
+                        { name: "Nasi Goreng Seafood", price: 50000, berat: false },
+                        { name: "Mie Goreng Ayam", price: 40000, berat: false },
+                        { name: "Mie Goreng Seafood", price: 50000, berat: false }
+                    ]
+                },
+                {
+                    group: "Sayuran & Side Dish",
+                    items: [
+                        { name: "Pelecing", price: 30000, berat: false },
+                        { name: "Capcay", price: 45000, berat: false },
+                        { name: "Cah Kangkung", price: 30000, berat: false },
+                        { name: "Pisang Goreng", price: 35000, berat: false },
+                        { name: "Kentang Goreng", price: 35000, berat: false }
+                    ]
+                }
+                // ...tambahkan sesuai kebutuhan...
+            ],
+            minuman: [
+                {
+                    group: "Juice&Buah",
+                    items: [
+                        { name: "Orange Juice", price: 25000, berat: false },
+                        { name: "Lemon Juice", price: 25000, berat: false },
+                        { name: "Pineapple Juice", price: 25000, berat: false },
+                        { name: "Banana Juice", price: 25000, berat: false },
+                        { name: "Mixed Juice", price: 25000, berat: false },
+                        { name: "Watermelon Juice", price: 25000, berat: false },
+                        { name: "Es Buah", price: 20000, berat: false }
+                    ]
+                },
+                {
+                    group: "Kelapa & Jeruk",
+                    items: [
+                        { name: "Kelapa Batok", price: 30000, berat: false },
+                        { name: "Kelapa Gelas", price: 15000, berat: false },
+                        { name: "Kelapa Jeruk", price: 20000, berat: false },
+                        { name: "Jeruk Hangat", price: 15000, berat: false },
+                        { name: "Es Jeruk", price: 15000, berat: false }
+                    ]
+                },
+                {
+                    group: "Teh & Lemon",
+                    items: [
+                        { name: "Teh Hangat", price: 5000, berat: false },
+                        { name: "Es Teh", price: 5000, berat: false },
+                        { name: "Lemon Hangat", price: 15000, berat: false },
+                        { name: "Es Lemon", price: 150000, berat: false },
+                        { name: "Lemon Tea", price: 15000, berat: false }
+                    ]
+                },
+                {
+                    group: "Soda & Lainnya",
+                    items: [
+                        { name: "Lemon Squash", price: 15000, berat: false },
+                        { name: "Orange Squash", price: 15000, berat: false },
+                        { name: "Happy Soda", price: 20000, berat: false },
+                        { name: "Fanta", price: 15000, berat: false },
+                        { name: "Sprite", price: 15000, berat: false },
+                        { name: "S. Aqua", price: 10000, berat: false },
+                        { name: "L. Aqua", price: 20000, berat: false },
+                        { name: "Coffee", price: 10000, berat: false },
+                        { name: "Beer", price: 65000, berat: false }
+                    ]
+                }
+                // ...tambahkan sesuai kebutuhan...
+            ]
+        };
+
+        // Multi-draft nota
+        let drafts = [];
+        let currentDraft = 0;
+        let currentCategory = 'seafood';
+        let currentChinaSub = 'seafood';
+        let pemasukanList = [];
+
+        let currentMainMenu = 'menu80';
+        let currentSubMenu = 'seafood';
+
+        let pengeluaranList = []; // Array of {tanggal, nama, jumlah}
+        let pengeluaranTanggal = getToday();
+        let pemasukanTanggal = getToday();
+        document.getElementById('pemasukanTanggal').value = pemasukanTanggal;
+        document.getElementById('pemasukanTanggal').addEventListener('input', function () {
+            pemasukanTanggal = this.value;
+            showPemasukan();
+        });
+
+        function formatRupiah(num) {
+            return "Rp " + num.toLocaleString("id-ID");
+        }
+
+        function getToday() {
+            const now = new Date();
+            const wita = new Date(now.getTime() + (8 - now.getTimezoneOffset() / 60) * 60 * 60 * 1000);
+            let day = wita.getUTCDate().toString().padStart(2, '0');
+            let month = (wita.getUTCMonth() + 1).toString().padStart(2, '0');
+            let year = wita.getUTCFullYear();
+            return `${year}-${month}-${day}`; // format ISO yyyy-mm-dd
+        }
+
+        function initDraft() {
+            return {
+                pegawai: "",
+                meja: "",
+                pelanggan: "",
+                tanggal: getToday(),
+                pesanan: [],
+                tax: 10,
+                metodeBayar: "Cash"
+            };
+        }
+
+        function showMainMenu(menu) {
+            currentMainMenu = menu;
+            // Highlight nav
+            document.getElementById("navMenu80").classList.remove("active");
+            document.getElementById("navMenu100").classList.remove("active");
+            document.getElementById("navBule").classList.remove("active");
+            document.getElementById("navChina").classList.remove("active");
+            document.getElementById("navPemasukan").classList.remove("active");
+            document.getElementById("nav" + menu.charAt(0).toUpperCase() + menu.slice(1)).classList.add("active");
+
+            // Show/hide submenu
+            document.getElementById("menu80Submenu").style.display = menu === 'menu80' ? 'block' : 'none';
+            document.getElementById("menu100Submenu").style.display = menu === 'menu100' ? 'block' : 'none';
+            document.getElementById("chinaSubmenu").style.display = menu === 'china' ? 'block' : 'none';
+
+            // Default sub
+            if (menu === 'menu80' || menu === 'menu100') {
+                currentSubMenu = 'seafood';
+                setSubnavActive(menu, 'seafood');
+            }
+            renderMenu();
+        }
+        function showSubMenu(menu, sub) {
+            currentMainMenu = menu;
+            currentSubMenu = sub;
+            setSubnavActive(menu, sub);
+            renderMenu();
+        }
+        function setSubnavActive(menu, sub) {
+            ["Seafood", "Chicken", "Minuman"].forEach(cat => {
+                document.getElementById(menu + cat.charAt(0).toUpperCase() + cat.slice(1)).classList.remove("active");
+            });
+            document.getElementById(menu + sub.charAt(0).toUpperCase() + sub.slice(1)).classList.add("active");
+        }
+
+        function showCategory(cat) {
+            currentCategory = cat;
+            document.getElementById("navSeafood").classList.remove("active");
+            document.getElementById("navChicken").classList.remove("active");
+            document.getElementById("navMinuman").classList.remove("active");
+            document.getElementById("navBule").classList.remove("active");
+            document.getElementById("navChina").classList.remove("active");
+            document.getElementById("nav" + (cat.charAt(0).toUpperCase() + cat.slice(1))).classList.add("active");
+
+            // Show/hide submenu China
+            document.getElementById("chinaSubmenu").style.display = (cat === 'china') ? 'block' : 'none';
+            if (cat === 'china') {
+                currentChinaSub = 'seafood';
+                setChinaSubnavActive('seafood');
+            }
+            renderMenu();
+        }
+
+        function showChinaSub(subcat) {
+            currentChinaSub = subcat;
+            setChinaSubnavActive(subcat);
+            renderMenu();
+        }
+
+        function setChinaSubnavActive(subcat) {
+            document.getElementById("chinaSeafood").classList.remove("active");
+            document.getElementById("chinaChicken").classList.remove("active");
+            document.getElementById("chinaMinuman").classList.remove("active");
+            document.getElementById("china" + subcat.charAt(0).toUpperCase() + subcat.slice(1)).classList.add("active");
+        }
+
+        function renderMenu() {
+            const menuDiv = document.getElementById("menuContent");
+            menuDiv.innerHTML = "";
+            let menuData = [];
+            if (currentMainMenu === 'menu80') {
+                menuData = menu80[currentSubMenu];
+            } else if (currentMainMenu === 'menu100') {
+                menuData = menu100[currentSubMenu];
+            } else if (currentMainMenu === 'bule') {
+                menuData = menuBule;
+            } else if (currentMainMenu === 'china') {
+                if (currentChinaSub === 'seafood') {
+                    menuData = [{ group: "Seafood China", items: chinaSeafood }];
+                } else if (currentChinaSub === 'chicken') {
+                    menuData = [{ group: "Chicken China", items: chinaChicken }];
+                } else if (currentChinaSub === 'minuman') {
+                    menuData = [{ group: "Minuman China", items: chinaMinuman }];
+                }
+            }
+            menuData.forEach(block => {
+                const blockDiv = document.createElement("div");
+                blockDiv.className = "menu-block";
+                blockDiv.innerHTML = `<div class="menu-block-title">${block.group}</div>`;
+                const grid = document.createElement("div");
+                grid.className = "menu-grid";
+                block.items.forEach(item => {
+                    const btn = document.createElement("button");
+                    btn.className = "menu-item";
+                    btn.innerHTML = `<span>${item.name}</span><span>${formatRupiah(item.price)}</span>`;
+                    btn.onclick = () => addPesanan(item);
+                    grid.appendChild(btn);
+                });
+                blockDiv.appendChild(grid);
+                menuDiv.appendChild(blockDiv);
+            });
+        }
+
+        function addPesanan(item) {
+            const pesanan = drafts[currentDraft].pesanan;
+            const found = pesanan.find(p => p.name === item.name && p.price === item.price);
+            if (found) {
+                found.qty = item.berat ? parseFloat((found.qty + 0.1).toFixed(2)) : found.qty + 1;
+            } else {
+                pesanan.push({
+                    name: item.name,
+                    price: item.price,
+                    qty: item.berat ? 1.0 : 1,
+                    berat: item.berat
+                });
+            }
+            renderNota();
+        }
+
+        function removePesanan(idx) {
+            drafts[currentDraft].pesanan.splice(idx, 1);
+            renderNota();
+        }
+
+        function editPesanan(idx) {
+            const p = drafts[currentDraft].pesanan[idx];
+            let newPrice = prompt("Ubah harga satuan:", p.price);
+            if (newPrice !== null && !isNaN(newPrice) && newPrice > 0) {
+                p.price = parseInt(newPrice);
+            }
+            if (p.berat) {
+                let newQty = prompt("Ubah porsi (kg, bisa desimal):", p.qty);
+                if (newQty !== null && !isNaN(newQty) && newQty > 0) {
+                    p.qty = parseFloat(newQty);
+                }
+            } else {
+                let newQty = prompt("Ubah jumlah:", p.qty);
+                if (newQty !== null && !isNaN(newQty) && newQty > 0) {
+                    p.qty = parseInt(newQty);
+                }
+            }
+            renderNota();
+        }
+
+        function renderNota() {
+            document.getElementById("pegawai").value = drafts[currentDraft].pegawai;
+            document.getElementById("meja").value = drafts[currentDraft].meja;
+            document.getElementById("pelanggan").value = drafts[currentDraft].pelanggan;
+            document.getElementById("tanggal").value = drafts[currentDraft].tanggal;
+            document.getElementById("taxInput").value = drafts[currentDraft].tax; // update tax input
+            document.getElementById("metodeBayar").value = drafts[currentDraft].metodeBayar;
+
+            const tbody = document.querySelector("#notaTable tbody");
+            tbody.innerHTML = "";
+            let total = 0;
+            drafts[currentDraft].pesanan.forEach((p, idx) => {
+                const subtotal = p.price * p.qty;
+                total += subtotal;
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${p.name}</td>
+                    <td>
+                        ${p.berat
+                        ? `<input type="number" min="0.1" step="0.01" value="${p.qty}" style="width:60px" onchange="updateQty(${idx}, this.value, true)"> kg`
+                        : `<input type="number" min="1" value="${p.qty}" style="width:40px" onchange="updateQty(${idx}, this.value, false)">`}
+                    </td>
+                    <td>
+                        <input type="number" min="1" value="${p.price}" style="width:80px" onchange="updatePrice(${idx}, this.value)">
+                        ${p.berat ? "/kg" : ""}
+                    </td>
+                    <td>${formatRupiah(subtotal)}</td>
+                    <td><button onclick="editPesanan(${idx})" style="background:#1565c0;color:#fff;border:none;border-radius:4px;padding:2px 8px;cursor:pointer;">Edit</button></td>
+                    <td><button onclick="removePesanan(${idx})" style="background:#1565c0;color:#fff;border:none;border-radius:4px;padding:2px 8px;cursor:pointer;">X</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const { tax } = drafts[currentDraft];
+            const pajak = Math.round(total * (tax / 100));
+            const grandTotal = total + pajak;
+            document.getElementById("notaSummary").innerHTML = `
+                <span>Subtotal: <b>${formatRupiah(total)}</b></span>
+                <span>Tax ${tax}%: <b>${formatRupiah(pajak)}</b></span>
+                <span>Grand Total: <b>${formatRupiah(grandTotal)}</b></span>
+            `;
+        }
+
+        function updateQty(idx, val, isBerat) {
+            if (isBerat) {
+                val = Math.max(0.1, parseFloat(val));
+                drafts[currentDraft].pesanan[idx].qty = parseFloat(val.toFixed(2));
+            } else {
+                val = Math.max(1, parseInt(val));
+                drafts[currentDraft].pesanan[idx].qty = val;
+            }
+            renderNota();
+        }
+
+        function updatePrice(idx, val) {
+            val = Math.max(1, parseInt(val));
+            drafts[currentDraft].pesanan[idx].price = val;
+            renderNota();
+        }
+
+        function resetNota() {
+            drafts[currentDraft] = initDraft();
+            renderNota();
+        }
+
+        function newDraft() {
+            drafts.push(initDraft());
+            currentDraft = drafts.length - 1;
+            renderDraftList();
+            renderNota();
+        }
+
+        function renderDraftList() {
+            const select = document.getElementById("draftSelect");
+            select.innerHTML = "";
+            drafts.forEach((d, idx) => {
+                const opt = document.createElement("option");
+                opt.value = idx;
+                opt.text = `Draft #${idx + 1} ${d.meja ? "- Meja " + d.meja : ""}`;
+                select.appendChild(opt);
+            });
+            select.value = currentDraft;
+        }
+
+        document.getElementById("draftSelect").addEventListener("change", function () {
+            currentDraft = parseInt(this.value);
+            renderNota();
+        });
+
+        document.getElementById("taxInput").addEventListener("input", function () {
+            let val = parseFloat(this.value);
+            if (isNaN(val) || val < 0) val = 0;
+            if (val > 100) val = 100;
+            drafts[currentDraft].tax = val; // set tax per draft
+            renderNota();
+        });
+
+        document.getElementById("metodeBayar").addEventListener("change", function () {
+            drafts[currentDraft].metodeBayar = this.value;
+            renderNota();
+        });
+
+        // Form input
+        document.getElementById("pegawai").addEventListener("input", function () {
+            drafts[currentDraft].pegawai = this.value;
+        });
+        document.getElementById("meja").addEventListener("input", function () {
+            drafts[currentDraft].meja = this.value;
+            renderDraftList();
+        });
+        document.getElementById("pelanggan").addEventListener("input", function () {
+            drafts[currentDraft].pelanggan = this.value;
+        });
+        document.getElementById("tanggal").addEventListener("input", function () {
+            drafts[currentDraft].tanggal = this.value;
+            renderNota();
+        });
+
+        // PDF Thermal 80mm auto-length
+        function padRight(str, len) {
+            return str + " ".repeat(Math.max(0, len - str.length));
+        }
+        function padLeft(str, len) {
+            return " ".repeat(Math.max(0, len - str.length)) + str;
+        }
+        function downloadPDF() {
+            const { pegawai, meja, pelanggan, tanggal, pesanan, tax } = drafts[currentDraft];
+            const pajak = Math.round(pesanan.reduce((a, b) => a + b.price * b.qty, 0) * (tax / 100));
+            const total = pesanan.reduce((a, b) => a + b.price * b.qty, 0);
+            const grandTotal = total + pajak;
+
+            // Format thermal: 32 chars/line (font size 10, width 80mm)
+            let lines = [];
+            lines.push(""); // Spacer
+            lines.push(padLeft("ULAM SEGARA LESEHAN", Math.floor((32 + "ULAM SEGARA LESEHAN".length) / 2))); // Center
+            lines.push(""); // Spacer
+            lines.push(padLeft("Nota Transaksi", 16));
+            lines.push("--------------------------------");
+            lines.push(`Pegawai   : ${pegawai || "-"}`);
+            lines.push(`Meja      : ${meja || "-"}`);
+            lines.push(`Pelanggan : ${pelanggan || "-"}`);
+            lines.push(`Tanggal   : ${tanggal}`);
+            lines.push("--------------------------------");
+            lines.push("Pesanan:");
+            pesanan.forEach(p => {
+                let nama = p.name.length > 18 ? p.name.slice(0, 18) + "…" : p.name;
+                let qty = p.berat ? (p.qty + "kg") : ("x" + p.qty);
+                let subtotal = (p.price * p.qty).toLocaleString("id-ID");
+                let left = padRight(nama + " " + qty, 18);
+                let right = padLeft(subtotal, 12);
+                lines.push(`${left}${right}`);
+            });
+            lines.push("--------------------------------");
+            lines.push(padRight("Subtotal", 18) + padLeft(total.toLocaleString("id-ID"), 12));
+            lines.push(padRight("Tax " + tax + "%", 18) + padLeft(pajak.toLocaleString("id-ID"), 12));
+            lines.push(padRight("Grand Total", 18) + padLeft(grandTotal.toLocaleString("id-ID"), 12));
+            lines.push("--------------------------------");
+            lines.push("");
+            lines.push(padLeft("Terima kasih atas kunjungan Anda!", 16));
+            lines.push(padLeft("Ulam Segara Lesehan", 16));
+            lines.push(padLeft("Fresh Seafood & Family Resto", 16));
+            lines.push("");
+
+            // PDF thermal 80mm auto-length
+            const doc = new window.jspdf.jsPDF({
+                orientation: "portrait",
+                unit: "mm",
+                format: [80, lines.length * 4.2 + 10]
+            });
+            doc.setFont("courier");
+            doc.setFontSize(10);
+            let y = 10;
+            lines.forEach(line => {
+                doc.text(line, 6, y);
+                y += 4.2;
+            });
+            doc.save(`Nota_Meja${meja || ''}_${tanggal.replace(/[\s:]/g, '_')}.pdf`);
+        }
+
+        function showPemasukan() {
+            document.querySelector('.container').style.display = 'none';
+            document.getElementById('pemasukanPanel').style.display = 'block';
+            document.getElementById('pengeluaranPanel').style.display = 'none';
+            document.getElementById("navPemasukan").classList.add("active");
+            document.getElementById('pemasukanTanggal').value = pemasukanTanggal;
+
+            const tbody = document.getElementById('pemasukanBody');
+            tbody.innerHTML = "";
+            let totalAll = 0;
+            let totalDebit = 0;
+            pemasukanList.filter(data => data.tanggal === pemasukanTanggal).forEach((data, idx) => {
+                tbody.innerHTML += `
+            <tr>
+                <td>${data.tanggal}</td>
+                <td>${data.pegawai}</td>
+                <td>${data.meja}</td>
+                <td>${data.pelanggan}</td>
+                <td>${formatRupiah(data.total)}</td>
+                <td>${data.tax}%</td>
+                <td>${formatRupiah(data.grandTotal)}</td>
+                <td>${data.metodeBayar}</td>
+            </tr>
+        `;
+                totalAll += data.grandTotal;
+                if (data.metodeBayar === "Debit") totalDebit += data.grandTotal;
+            });
+            document.getElementById('pemasukanTotal').innerHTML =
+                `Total Semua Pemasukan: <span style="color:#1976d2">${formatRupiah(totalAll)}</span><br>
+         Total Pemasukan Debit: <span style="color:#1976d2">${formatRupiah(totalDebit)}</span>`;
+        }
+
+        function backToKasir() {
+            document.getElementById('pemasukanPanel').style.display = 'none';
+            document.getElementById('pengeluaranPanel').style.display = 'none';
+            document.querySelector('.container').style.display = 'flex';
+            document.getElementById("navPemasukan").classList.remove("active");
+            document.getElementById("navPengeluaran").classList.remove("active");
+        }
+
+        function savePemasukan() {
+            const draft = drafts[currentDraft];
+            // Ambil tanggal dari input pemasukanTanggal jika ada, jika kosong pakai draft.tanggal
+            const tanggal = document.getElementById('pemasukanTanggal').value || draft.tanggal;
+            const total = draft.pesanan.reduce((a, b) => a + b.price * b.qty, 0);
+            const pajak = Math.round(total * (draft.tax / 100));
+            const grandTotal = total + pajak;
+            pemasukanList.push({
+                tanggal: tanggal,
+                pegawai: draft.pegawai,
+                meja: draft.meja,
+                pelanggan: draft.pelanggan,
+                total: total,
+                tax: draft.tax,
+                grandTotal: grandTotal,
+                metodeBayar: draft.metodeBayar
+            });
+            alert("Nota berhasil disimpan ke pemasukan!");
+            pemasukanTanggal = tanggal; // update tanggal filter pemasukan
+            document.getElementById('pemasukanTanggal').value = pemasukanTanggal;
+            showPemasukan();
+        }
+
+        function showPengeluaran() {
+            document.querySelector('.container').style.display = 'none';
+            document.getElementById('pemasukanPanel').style.display = 'none';
+            document.getElementById('pengeluaranPanel').style.display = 'block';
+            document.getElementById("navPengeluaran").classList.add("active");
+
+            // Set tanggal input default
+            document.getElementById('pengeluaranTanggal').value = pengeluaranTanggal;
+            renderPengeluaran();
+        }
+
+        document.getElementById('pengeluaranTanggal').addEventListener('input', function () {
+            pengeluaranTanggal = this.value;
+            renderPengeluaran();
+        });
+
+        function addPengeluaran() {
+            const nama = document.getElementById('pengeluaranNama').value.trim();
+            const jumlah = parseInt(document.getElementById('pengeluaranJumlah').value);
+            const tanggal = document.getElementById('pengeluaranTanggal').value;
+            if (!nama || isNaN(jumlah) || jumlah <= 0 || !tanggal) {
+                alert("Isi nama, jumlah, dan tanggal pengeluaran!");
+                return;
+            }
+            pengeluaranList.push({ tanggal, nama, jumlah });
+            document.getElementById('pengeluaranNama').value = '';
+            document.getElementById('pengeluaranJumlah').value = '';
+            renderPengeluaran();
+        }
+
+        function renderPengeluaran() {
+            const tbody = document.getElementById('pengeluaranBody');
+            tbody.innerHTML = "";
+            let total = 0;
+            pengeluaranList.filter(p => p.tanggal === pengeluaranTanggal).forEach(p => {
+                tbody.innerHTML += `<tr>
+            <td style="padding:0;">
+                <div style="background:#e3f2fd; color:#1565c0; font-weight:bold; font-size:1.08rem; border-radius:8px 8px 0 0; text-align:center; padding:0.7rem 0.5rem;">
+                    ${p.nama}
+                </div>
+                <div style="background:#fff; color:#1976d2; font-size:1.08rem; border-radius:0 0 8px 8px; text-align:center; padding:0.7rem 0.5rem; border-top:1px solid #1976d2;">
+                    ${formatRupiah(p.jumlah)}
+                </div>
+            </td>
+        </tr>`;
+                total += p.jumlah;
+            });
+            document.getElementById('pengeluaranTotal').innerHTML =
+                `Total Pengeluaran: <span style="color:#1976d2">${formatRupiah(total)}</span>`;
+        }
+        // Init
+        drafts = []; // pastikan array kosong
+        drafts.push(initDraft()); // draft pertama ambil tanggal hari ini
+        currentDraft = 0;
+        renderMenu();
+        renderDraftList();
+        renderNota();
+
+        function formatDateLocal(isoDate) {
+            if (!isoDate) return "";
+            const d = new Date(isoDate);
+            return d.toLocaleDateString('id-ID');
+        }
+    </script>
+</body>
+
+</html>
